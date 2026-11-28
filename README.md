@@ -63,6 +63,7 @@ Use **Workers Free** and the free `workers.dev` address. Cloudflare advertises s
 - **Past** displays the last saved rankings on or before the date you choose. Each date keeps the most recent saved ranking for that UTC day. The database starts empty.
 - The owner can manage administrator accounts, change passwords, edit player appearance and click **Download data backup** to save the current rankings and historical snapshots as JSON. Changing a password or removing an administrator ends that account’s existing sessions.
 - For a complete database export, including authentication records, use `npx wrangler d1 export DB --remote --output=2gc-private-backup.sql`. Keep that file private. The in-app JSON does not contain credentials.
+Production runs on the twogc-level-list Cloudflare Worker.
 
 ## Develop locally
 
