@@ -1,0 +1,16 @@
+{
+  "name": "2gc-level-list",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.15",
+    "miniflare": "^5.20261127.0-beta",
+    "wrangler": "^4.169.0"
+  }
+}
