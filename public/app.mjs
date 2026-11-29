@@ -66,29 +66,30 @@ async function loadPast(){
   if(request===historyRequest && view==='past') $('#pb').textContent=error.message;
  }
 }
-const box=(i,n,p,x)=>`<div class="lv"><div class="rw" style="cursor:default"><b class="rk">#${i+1}</b>${x||''}<span class="ln">${n}</span><span class="pt">${p} pts</span></div></div>`;
+const rankClass=i=>i<3?` rank-${i+1}`:'';
+const box=(i,n,p,x,ranked=true)=>`<div class="lv${ranked?rankClass(i):''}"><div class="rw"><b class="rk">#${i+1}</b>${x||''}<span class="ln">${n}</span><span class="pt">${p} pts</span></div></div>`;
 function row(l,i){
  const w=l.w||[];
  const link=(url,label,cls)=>url?`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`:'';
  const videos=`<div class="video-links">${link(l.yt,'Completion video','yt')}<div class="extras">${link(l.showcase,'Showcase','bt')}${link(l.frame,'Frame counter','bt')}</div></div>`;
- return `<div class="lv"><div class="rw" data-o="${l.id}"><b class="rk">#${i+1}</b><button class="ln toggle" type="button" aria-expanded="${op===l.id}">${esc(l.name)}</button><span class="pt">${+l.pts||0} pts</span>${me?`<span class="ct"><button data-a="up" aria-label="Move level up" data-i="${l.id}">▲</button><button data-a="dn" aria-label="Move level down" data-i="${l.id}">▼</button><button data-a="ed" aria-label="Edit level" data-i="${l.id}">✎</button><button data-a="rm" aria-label="Remove level" data-i="${l.id}">✕</button></span>`:''}</div>${op===l.id?`<div class="dt">${videos}<p>ID <b class="level-id">${esc(l.gd)}</b> <button class="copy" data-a="copy" data-i="${l.id}">Copy</button></p><p>Verified on: <b>${esc(l.vd||'—')}</b> · Added to the list: <b>${esc(l.ad)}</b> by <b>${esc(l.by)}</b></p><p>Creator: ${nm(U(l.cr))} · Verifier: ${nm(U(l.ver))}</p><p>Beaten by (${w.length}): ${w.map(i=>nm(U(i))+(me?`<button class="x" data-a="rw" data-i="${l.id}" data-u="${i}">✕</button>`:'')).join(', ')||'<i>nobody yet</i>'}</p>${me?`<p><select id="ws"><option value="">— pick player —</option>${S.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select><button data-a="aw" data-i="${l.id}">+ Add winner</button></p>`:''}</div>`:''}</div>`;
+ return `<div class="lv${l.pts>0?rankClass(i):''}"><div class="rw" data-o="${l.id}"><b class="rk">#${i+1}</b><button class="ln toggle" type="button" aria-expanded="${op===l.id}">${esc(l.name)}</button><span class="pt">${+l.pts||0} pts</span>${me?`<span class="ct"><button data-a="up" aria-label="Move level up" data-i="${l.id}">▲</button><button data-a="dn" aria-label="Move level down" data-i="${l.id}">▼</button><button data-a="ed" aria-label="Edit level" data-i="${l.id}">✎</button><button data-a="rm" aria-label="Remove level" data-i="${l.id}">✕</button></span>`:''}</div>${op===l.id?`<div class="dt">${videos}<p>ID <b class="level-id">${esc(l.gd)}</b> <button class="copy" data-a="copy" data-i="${l.id}">Copy</button></p><p>Verified on: <b>${esc(l.vd||'—')}</b> · Added to the list: <b>${esc(l.ad)}</b> by <b>${esc(l.by)}</b></p><p>Creator: ${nm(U(l.cr))} · Verifier: ${nm(U(l.ver))}</p><p>Beaten by (${w.length}): ${w.map(i=>nm(U(i))+(me?`<button class="x" data-a="rw" data-i="${l.id}" data-u="${i}">✕</button>`:'')).join(', ')||'<i>nobody yet</i>'}</p>${me?`<p><select id="ws"><option value="">— pick player —</option>${S.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select><button data-a="aw" data-i="${l.id}">+ Add winner</button></p>`:''}</div>`:''}</div>`;
 }
 function levelsV(){
- const o=ord();if(!o.length)return `<p class="mu">No levels yet.${me?'':' Admins can add them from the Admin tab.'}</p>`;
+ const o=ord();if(!o.length)return `<p class="empty">No levels yet.${me?'':' Admins can add them from the Admin tab.'}</p>`;
  const k=o.findIndex(l=>!(+l.pts>0));
  return o.map((l,i)=>(i===k?'<h2>Extended list</h2>':'')+row(l,i)).join('');
 }
 function playersV(){
  const m=PT(S.levels),a=S.users.filter(u=>!isA(u.name)).sort((x,y)=>(m[y.id]||0)-(m[x.id]||0)||x.name.localeCompare(y.name));
- return a.length?a.map((u,i)=>box(i,nm(u),m[u.id]||0,pfp(u))).join(''):'<p class="mu">No players yet.</p>';
+ return a.length?a.map((u,i)=>box(i,nm(u),m[u.id]||0,pfp(u))).join(''):'<p class="empty">No players yet.</p>';
 }
 const pastV=()=>`<div class="cd">Pick a day: <input type="date" id="pd" max="${today()}" value="${PS?PS.d:today()}"></div><div id="pb"></div>`;
 function pastB(){
- if(!PS||!PS.s)return '<p class="mu">Nothing was recorded on or before that day.</p>';
+ if(!PS||!PS.s)return '<p class="empty">Nothing was recorded on or before that day.</p>';
  const s=PS.s,L=ordered(s.levels),k=L.findIndex(l=>l.pts===0),m=PT(L);
  const players=s.users.filter(user=>!isA(user.name,s.admins)).sort((a,b)=>(m[b.id]||0)-(m[a.id]||0)||a.name.localeCompare(b.name));
  return `<p class="mu">Lists as they were on <b>${esc(s.day)}</b></p><h2>Levels</h2>`
-  +L.map((l,i)=>(i===k?'<h2>Extended list</h2>':'')+box(i,esc(l.name),l.pts)).join('')
+  +L.map((l,i)=>(i===k?'<h2>Extended list</h2>':'')+box(i,esc(l.name),l.pts,null,l.pts>0)).join('')
   +'<h2>Players</h2>'+players.map((user,i)=>box(i,sp(user.name,user.color,s.admins),m[user.id]||0)).join('');
 
 }
@@ -103,11 +104,16 @@ function adminV(){
  }
  return h+(me.owner?'<p><a class="bt" href="/api/backup">Download data backup</a></p>':'')+'<p><button data-a="lo">Log out</button></p>';
 }
+const viewTitles={levels:'Level rankings',players:'Player rankings',past:'Ranking history',admin:'Admin'};
 function render(){
  if(!me&&view==='admin')view='levels';
  document.documentElement.dataset.theme=th;
  $('#th').textContent=th==='dark'?'☀ Light':'🌙 Dark';$('#adm').textContent=me?'Admin ✓':'Admin';
- $('#tabs').innerHTML=['levels','players','past'].map(t=>`<button class="${view===t?'on':''}" data-a="v" data-v="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
+ $('#view-title').textContent=viewTitles[view];
+ $('#level-count').textContent=S.levels.filter(level=>level.pts>0).length;
+ $('#player-count').textContent=S.users.filter(user=>!isA(user.name)).length;
+ $('#hero-stats').hidden=false;
+ $('#tabs').innerHTML=['levels','players','past'].map(t=>`<button class="${view===t?'on':''}"${view===t?' aria-current="true"':''} data-a="v" data-v="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
  $('#main').innerHTML={levels:levelsV,players:playersV,past:pastV,admin:adminV}[view]();
  if(view==='past')loadPast();
 }
