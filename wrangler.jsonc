@@ -5,6 +5,7 @@
   "preview_urls": false,
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "previews": { "vars": { "READ_ONLY_PREVIEW": "true" } },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "twogc-level-list",
