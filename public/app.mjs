@@ -66,8 +66,9 @@ async function loadPast(){
   if(request===historyRequest && view==='past') $('#pb').textContent=error.message;
  }
 }
-const rankClass=i=>i<3?` rank-${i+1}`:'';
-const box=(i,n,p,x,ranked=true)=>`<div class="lv${ranked?rankClass(i):''}"><div class="rw"><b class="rk">#${i+1}</b>${x||''}<span class="ln">${n}</span><span class="pt">${p} pts</span></div></div>`;
+const rankClass=i=>i===0?' rank-1':'';
+const columns=name=>`<div class="list-columns" aria-hidden="true"><span>Rank</span><span>${name}</span><span>Points</span></div>`;
+const box=(i,n,p,x,ranked=true)=>`<div class="lv${ranked?rankClass(i):''}"><div class="rw"><b class="rk">#${i+1}</b><span class="ln">${x||''}${n}</span><span class="pt">${p} pts</span></div></div>`;
 function row(l,i){
  const w=l.w||[];
  const link=(url,label,cls)=>url?`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`:'';
@@ -77,20 +78,20 @@ function row(l,i){
 function levelsV(){
  const o=ord();if(!o.length)return `<p class="empty">No levels yet.${me?'':' Admins can add them from the Admin tab.'}</p>`;
  const k=o.findIndex(l=>!(+l.pts>0));
- return o.map((l,i)=>(i===k?'<h2>Extended list</h2>':'')+row(l,i)).join('');
+ return columns('Level')+o.map((l,i)=>(i===k?'<h2>Extended list</h2>':'')+row(l,i)).join('');
 }
 function playersV(){
  const m=PT(S.levels),a=S.users.filter(u=>!isA(u.name)).sort((x,y)=>(m[y.id]||0)-(m[x.id]||0)||x.name.localeCompare(y.name));
- return a.length?a.map((u,i)=>box(i,nm(u),m[u.id]||0,pfp(u))).join(''):'<p class="empty">No players yet.</p>';
+ return a.length?columns('Player')+a.map((u,i)=>box(i,nm(u),m[u.id]||0,pfp(u))).join(''):'<p class="empty">No players yet.</p>';
 }
-const pastV=()=>`<div class="cd">Pick a day: <input type="date" id="pd" max="${today()}" value="${PS?PS.d:today()}"></div><div id="pb"></div>`;
+const pastV=()=>`<div class="cd"><label for="pd">Pick a day</label> <input type="date" id="pd" max="${today()}" value="${PS?PS.d:today()}"></div><div id="pb"></div>`;
 function pastB(){
  if(!PS||!PS.s)return '<p class="empty">Nothing was recorded on or before that day.</p>';
  const s=PS.s,L=ordered(s.levels),k=L.findIndex(l=>l.pts===0),m=PT(L);
  const players=s.users.filter(user=>!isA(user.name,s.admins)).sort((a,b)=>(m[b.id]||0)-(m[a.id]||0)||a.name.localeCompare(b.name));
  return `<p class="mu">Lists as they were on <b>${esc(s.day)}</b></p><h2>Levels</h2>`
-  +L.map((l,i)=>(i===k?'<h2>Extended list</h2>':'')+box(i,esc(l.name),l.pts,null,l.pts>0)).join('')
-  +'<h2>Players</h2>'+players.map((user,i)=>box(i,sp(user.name,user.color,s.admins),m[user.id]||0)).join('');
+  +(L.length?columns('Level'):'')+L.map((l,i)=>(i===k?'<h2>Extended list</h2>':'')+box(i,esc(l.name),l.pts,null,l.pts>0)).join('')
+  +'<h2>Players</h2>'+(players.length?columns('Player'):'')+players.map((user,i)=>box(i,sp(user.name,user.color,s.admins),m[user.id]||0)).join('');
 
 }
 function adminV(){
@@ -108,11 +109,11 @@ const viewTitles={levels:'Level rankings',players:'Player rankings',past:'Rankin
 function render(){
  if(!me&&view==='admin')view='levels';
  document.documentElement.dataset.theme=th;
- $('#th').textContent=th==='dark'?'☀ Light':'🌙 Dark';$('#adm').textContent=me?'Admin ✓':'Admin';
+ $('#th').textContent=th==='dark'?'Light mode':'Dark mode';$('#adm').textContent=me?'Admin ✓':'Admin';
  $('#view-title').textContent=viewTitles[view];
  $('#level-count').textContent=S.levels.filter(level=>level.pts>0).length;
  $('#player-count').textContent=S.users.filter(user=>!isA(user.name)).length;
- $('#hero-stats').hidden=false;
+ $('#list-stats').hidden=false;
  $('#tabs').innerHTML=['levels','players','past'].map(t=>`<button class="${view===t?'on':''}"${view===t?' aria-current="true"':''} data-a="v" data-v="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
  $('#main').innerHTML={levels:levelsV,players:playersV,past:pastV,admin:adminV}[view]();
  if(view==='past')loadPast();
