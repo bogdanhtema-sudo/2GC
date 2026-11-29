@@ -147,6 +147,13 @@ async function api(request, env) {
   const method = request.method;
   const db = env.DB;
   if (method !== 'GET' && request.headers.get('Origin') !== url.origin) fail(403, 'Invalid request origin.');
+  // Branch previews show the layout without access to live rankings or accounts.
+  if (env.READ_ONLY_PREVIEW === 'true') {
+    if (method !== 'GET') fail(403, 'This is a read-only preview.');
+    if (pathname === '/api/list') return json({ users: [], levels: [], admins: [], revision: 0 });
+    if (pathname === '/api/session' || pathname === '/api/history') return json(null);
+    fail(404, 'Page not found.');
+  }
   if (pathname === '/api/login' && method === 'POST') return login(request, env);
   if (pathname === '/api/list' && method === 'GET') {
     const state = await db.prepare('SELECT revision, data FROM rankings WHERE id = 1').first();

@@ -15,18 +15,22 @@
 </header>
 <div class="shell leaderboard">
   <div class="page-heading">
-    <div>
-      <h1>2GC Level List</h1>
+    <div class="heading-copy">
       <p class="site-description">Geometry Dash community rankings</p>
+      <h1>2GC <span>Level List</span></h1>
     </div>
     <dl class="list-stats" id="list-stats" hidden>
       <div><dt>Ranked levels</dt><dd id="level-count"></dd></div>
       <div><dt>Players</dt><dd id="player-count"></dd></div>
     </dl>
   </div>
-  <nav aria-label="Rankings"><div id="tabs"></div></nav>
-  <h2 id="view-title" class="visually-hidden">Level rankings</h2>
-  <main id="main" aria-labelledby="view-title"></main>
+  <section class="rankings" aria-labelledby="view-title">
+    <div class="rankings-header">
+      <h2 id="view-title">Level rankings</h2>
+      <nav aria-label="Rankings"><div id="tabs"></div></nav>
+    </div>
+    <main id="main" aria-labelledby="view-title"></main>
+  </section>
 </div>
 <div id="ts" role="status"></div>
 <div id="md"><div class="mm"><b>Admin login</b><input id="ln" aria-label="Name" placeholder="Name" autocomplete="username"><input id="lp" aria-label="Password" type="password" placeholder="Password" autocomplete="current-password"><div role="alert" id="le"></div><button class="pri" data-a="go">Log in</button> <button data-a="cm">Cancel</button></div></div>
